@@ -1,0 +1,15 @@
+name: airbnb-course-dz1
+
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    env_file: .env
+    environment:
+      MODEL_DIR: /model
+    volumes:
+      - model:/model
+
+volumes:
+  model:
