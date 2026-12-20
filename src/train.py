@@ -4,17 +4,15 @@ import pickle
 from pathlib import Path
 
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
-from sklearn.model_selection import train_test_split
 
-from src.data import cat, load_data, num
+from src.data import cat, load_data, num, split_data
 from src.model import make_model
 
 
 def main():
-    df = load_data()
-    x = df[num + cat]
-    y = df["price"]
-    x1, x2, y1, y2 = train_test_split(x, y, test_size=0.2, random_state=17)
+    train, _, test = split_data(load_data())
+    x1, y1 = train[num + cat], train["price"]
+    x2, y2 = test[num + cat], test["price"]
 
     model = make_model()
     model.fit(x1, y1)
