@@ -19,8 +19,20 @@ def load_data():
     )
     obj = s3.get_object(
         Bucket=os.getenv("S3_BUCKET", "mlops26-course-bucket"),
-        Key=os.getenv("S3_KEY", "prepared/train.csv"),
+        Key=os.getenv("S3_KEY", "prepared/listings.csv"),
     )
     with obj["Body"] as f:
         df = pd.read_csv(f, dtype={"listing_id": str})
     return df
+
+
+def split_data(df):
+    df = df.drop_duplicates()
+    month = pd.to_datetime(df["snapshot_date"]).dt.strftime("%Y-%m")
+    if set(month) != {"2026-03", "2026-06", "2026-09"}:
+        raise ValueError("Нужны снимки за март, июнь и сентябрь 2026. Проверьте S3_KEY в .env")
+
+    train = df[month == "2026-03"]
+    val = df[month == "2026-06"]
+    test = df[month == "2026-09"]
+    return train, val, test
